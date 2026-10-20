@@ -5,18 +5,11 @@
  * Quản lý kết nối SQLite cho toàn bộ ứng dụng. Hỗ trợ tìm native binding
  * cho better-sqlite3 trong môi trường binary (pkg) và npm package.
  *
- * Ngoài global `db` (DB chính), module này còn cung cấp AsyncLocalStorage
- * `dbContext` để middleware gắn DB per-request (theo header
- * `x-database-manager-id`). Khi truy cập DB bên trong một request context,
- * `getDb()` sẽ trả về DB của context đó; ngoài context sẽ fallback về global.
- *
  * Main functions:
  * - initDatabase()          : Khởi tạo DB chính (`aiweb2api-accounts.sqlite`), chạy migrations
- * - getDb()                 : Lấy DB instance (ALS context > global)
+ * - getDb()                 : Lấy DB instance
+ * - getDataStore()          : Lấy DataStore (Kysely)
  * - resolveNativeBinding()  : Tìm native binding cho better-sqlite3 (pkg/npm)
- *
- * Exported context:
- * - dbContext               : AsyncLocalStorage chứa DB per-request
  * ------------------------------------------------------------------
  */
 
@@ -26,7 +19,6 @@ import Database from 'better-sqlite3';
 import path from 'path';
 import os from 'os';
 import fs from 'fs';
-import { AsyncLocalStorage } from 'async_hooks';
 
 // ── Utils ──
 import { createLogger } from '../utils/logger';
@@ -36,30 +28,14 @@ import { envInfo } from '../utils/env-info';
 import { runMigrations } from './migrations';
 import { createSqliteDataStore, type DataStore } from './datastore';
 
-// ─── Constants ──────────────────────────────────────────────────────────
+// ─── Constants ─────────────────────────────────────────────────────────
 const logger = createLogger('Database');
 
 // ─── Database Instance ────────────────────────────────────────────────
 let db: Database.Database | null = null;
 let dataStore: DataStore | null = null;
 
-// ─── Request DB Context ───────────────────────────────────────────────
-
-/** Shape của store lưu trong AsyncLocalStorage. */
-export interface DbContext {
-  db: Database.Database;
-  /** DataStore tương ứng (Kysely) — repository async dùng cái này. */
-  dataStore: DataStore;
-}
-
-/**
- * AsyncLocalStorage lưu DB instance theo từng request (hoặc background scope).
- * Middleware `databaseContextMiddleware` bọc `next()` trong `dbContext.run(...)`
- * để toàn bộ downstream (controller → service → repository) thấy đúng DB.
- */
-export const dbContext = new AsyncLocalStorage<DbContext>();
-
-// ─── Functions ──────────────────���───────────────────────────────────────
+// ─── Functions ──────────────────────────────────────────────────────────
 
 /**
  * Tìm đường dẫn native binding `better_sqlite3.node` cho môi trường
@@ -141,30 +117,14 @@ export const initDatabase = (customPath?: string): void => {
   }
 };
 
-/**
- * Lấy DB instance đang hoạt động.
- * Ưu tiên DB trong AsyncLocalStorage (per-request) — fallback về global `db`.
- */
 export const getDb = (): Database.Database => {
-  const ctx = dbContext.getStore();
-  if (ctx) return ctx.db;
   if (!db) {
     throw new Error('Database not initialized');
   }
   return db;
 };
 
-/**
- * Lấy DataStore (Kysely) đang hoạt động — API async thống nhất cho
- * cả SQLite lẫn Postgres. Ưu tiên context per-request; fallback về
- * DataStore của DB chính.
- *
- * Dùng trong repository đã migrate sang async. Repository chưa migrate
- * vẫn dùng `getDb()` (sync).
- */
 export const getDataStore = (): DataStore => {
-  const ctx = dbContext.getStore();
-  if (ctx) return ctx.dataStore;
   if (!dataStore) {
     throw new Error('Database not initialized');
   }

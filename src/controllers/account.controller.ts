@@ -51,6 +51,7 @@ import {
   heartbeatPresence,
   releasePresence,
   countOtherWindows,
+  getOtherWindowProjects,
 } from '../services/presence.service';
 
 
@@ -498,6 +499,7 @@ export const getAccounts = async (
         reset_usage_at: row.reset_usage_at ?? null,
         last_used_at: row.last_used_at ?? null,
         used_by_windows: countOtherWindows(row.id, clientId),
+        used_by_projects: getOtherWindowProjects(row.id, clientId),
       };
     });
 
@@ -600,7 +602,7 @@ export const heartbeatAccountPresence = async (
 ): Promise<void> => {
   try {
     const { id } = req.params;
-    const { clientId } = req.body || {};
+    const { clientId, projectName } = req.body || {};
 
     if (!id || typeof clientId !== 'string' || !clientId) {
       res.status(400).json({
@@ -612,7 +614,7 @@ export const heartbeatAccountPresence = async (
       return;
     }
 
-    const others = heartbeatPresence(id, clientId);
+    const others = heartbeatPresence(id, clientId, projectName);
     res.status(200).json({
       success: true,
       data: { account_id: id, used_by_windows: others },

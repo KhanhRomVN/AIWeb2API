@@ -42,18 +42,12 @@ if (dns.setDefaultResultOrder) {
 // ── Server ──
 import { startServer } from './server';
 
-// ── Database ──
+// ── Database ─
 import { initDatabase } from './database';
 import { initMetricsDatabase } from './database/metrics-db';
-import { initManagersDatabase } from './database/managers';
 import { initConfigDatabase } from './database/config-db';
-import { runIntegrityCheck } from './database/integrity-check';
-
 // ── WebSocket ──
 import { startWebSocketServer } from './websocket-server';
-
-// ── Middleware ──
-import { preconnectAllManagers } from './middleware/database-context.middleware';
 
 // ── Services ──
 import { accountRefreshService } from './services/account.service';
@@ -71,9 +65,7 @@ const main = async (options?: { dbPath?: string }) => {
   try {
     initDatabase(options?.dbPath);
     initMetricsDatabase();
-    initManagersDatabase();
     initConfigDatabase();
-    runIntegrityCheck();
   } catch (error) {
     logger.error('Failed to initialize database', error);
     if (require.main === module) process.exit(1);
@@ -88,9 +80,6 @@ const main = async (options?: { dbPath?: string }) => {
     const wsPort = (result.port ?? 8888) + 11;
     await startWebSocketServer(wsPort);
     accountRefreshService.start();
-    // Kết nối trước toàn bộ database managers để Zen lấy status ngay
-    // khi mở tab Database (không cần chạy health check lần đầu).
-    preconnectAllManagers().catch(() => {});
   } else {
     logger.error(`Failed to start server: ${result.error}`);
     if (require.main === module) process.exit(1);

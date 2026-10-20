@@ -18,7 +18,7 @@
 import { providerRegistry } from '../provider/registry';
 
 // ── Database ──
-import { dbContext } from '../database/connection';
+import { getDataStore } from '../database/connection';
 
 // ── Repositories ──
 import { findAllModelStats } from '../repositories/model-stats.repository';
@@ -294,9 +294,11 @@ const buildProvidersCache = async (
 };
 
 export const getAllProviders = async (): Promise<Provider[]> => {
-  // Detect khi user đổi DB active: dùng dataStore reference làm cache key.
-  const ctx = dbContext.getStore();
-  const currentDataStore = ctx?.dataStore ?? null;
+  // Since we removed multi-DB support, there is only one global DataStore.
+  // We can simplify the cache invalidation logic or just remove the check entirely
+  // if we assume the DataStore doesn't change during runtime for a single process.
+  // However, keeping it simple: just use the global getDataStore() as the key.
+  const currentDataStore = getDataStore();
 
   if (cachedProviders !== null && currentDataStore !== cachedDataStore) {
     // DB đã đổi — schedule background refresh nhưng trả về cache cũ ngay

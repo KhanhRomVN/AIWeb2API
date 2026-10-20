@@ -2,51 +2,65 @@
  * ------------------------------------------------------------------
  * Presence Service
  * ------------------------------------------------------------------
- * Theo dõi cửa sổ VSCode (client) nào đang active một account, lưu
- * trong bộ nhớ. Mục đích: cảnh báo trong UI rằng account đang được
- * dùng bởi cửa sổ khác.
+ * Tracks which VSCode windows (clients) are actively using an account,
+ * in memory only. Used by the UI to show which other workspaces are
+ * currently using an account.
  *
- * Cơ chế: mỗi webview sinh 1 clientId ổn định, gọi heartbeat định kỳ
- * khi account là currentAccount. Bản ghi được coi là "active" nếu
- * lastSeen trong vòng PRESENCE_TTL_MS.
+ * Each webview has a stable clientId and sends a heartbeat (with its
+ * workspace folder name) while the account is its current account. An
+ * entry is active if lastSeen is within PRESENCE_TTL_MS.
  *
  * Main functions:
- * - heartbeatPresence() : Đăng ký/refresh 1 client đang dùng account
- * - releasePresence()   : Xoá đăng ký khi client đổi account hoặc đóng
- * - countOtherWindows() : Đếm số client khác đang dùng account
+ * - heartbeatPresence()       : Register/refresh a client using an account
+ * - releasePresence()         : Remove a client when it switches account or closes
+ * - countOtherWindows()       : Count other clients using an account
+ * - getOtherWindowProjects()  : Workspace names of other clients using an account
  * ------------------------------------------------------------------
  */
 
 // ─── Constants ──────────────────────────────────────────────────────────
 
-/** Bản ghi presence hết hạn nếu không có heartbeat trong 45s. */
 const PRESENCE_TTL_MS = 45 * 1000;
+
+const UNKNOWN_PROJECT = 'Unknown project';
 
 // ─── State ──────────────────────────────────────────────────────────────
 
-/** accountId → (clientId → lastSeenMs) */
-const presence = new Map<string, Map<string, number>>();
+interface PresenceEntry {
+  lastSeen: number;
+  projectName: string;
+}
+
+/** accountId → (clientId → entry) */
+const presence = new Map<string, Map<string, PresenceEntry>>();
 
 // ─── Internal helpers ───────────────────────────────────────────────────
 
 const pruneAccount = (accountId: string, now: number): void => {
   const clients = presence.get(accountId);
   if (!clients) return;
-  for (const [clientId, lastSeen] of clients.entries()) {
-    if (now - lastSeen > PRESENCE_TTL_MS) clients.delete(clientId);
+  for (const [clientId, entry] of clients.entries()) {
+    if (now - entry.lastSeen > PRESENCE_TTL_MS) clients.delete(clientId);
   }
   if (clients.size === 0) presence.delete(accountId);
+};
+
+const normalizeProjectName = (projectName: unknown): string => {
+  if (typeof projectName !== 'string') return UNKNOWN_PROJECT;
+  const trimmed = projectName.trim().slice(0, 100);
+  return trimmed || UNKNOWN_PROJECT;
 };
 
 // ─── Public API ─────────────────────────────────────────────────────────
 
 /**
- * Đăng ký/refresh rằng `clientId` đang active `accountId`.
- * Trả về số cửa sổ KHÁC (không tính clientId này) cũng đang active account đó.
+ * Register/refresh that `clientId` is active on `accountId`.
+ * Returns the number of OTHER windows also active on that account.
  */
 export const heartbeatPresence = (
   accountId: string,
   clientId: string,
+  projectName?: string,
 ): number => {
   const now = Date.now();
   pruneAccount(accountId, now);
@@ -56,7 +70,10 @@ export const heartbeatPresence = (
     clients = new Map();
     presence.set(accountId, clients);
   }
-  clients.set(clientId, now);
+  clients.set(clientId, {
+    lastSeen: now,
+    projectName: normalizeProjectName(projectName),
+  });
 
   let others = 0;
   for (const id of clients.keys()) {
@@ -66,7 +83,7 @@ export const heartbeatPresence = (
 };
 
 /**
- * Xoá đăng ký của `clientId` khỏi `accountId` (khi đổi account hoặc webview đóng).
+ * Remove `clientId` from `accountId` (on account switch or webview close).
  */
 export const releasePresence = (accountId: string, clientId: string): void => {
   const clients = presence.get(accountId);
@@ -76,7 +93,7 @@ export const releasePresence = (accountId: string, clientId: string): void => {
 };
 
 /**
- * Đếm số clientId KHÁC `selfClientId` đang active `accountId`.
+ * Count clients other than `selfClientId` active on `accountId`.
  */
 export const countOtherWindows = (
   accountId: string,
@@ -91,4 +108,22 @@ export const countOtherWindows = (
     if (id !== selfClientId) others++;
   }
   return others;
+};
+
+/**
+ * Workspace names of clients other than `selfClientId` active on `accountId`.
+ */
+export const getOtherWindowProjects = (
+  accountId: string,
+  selfClientId: string | null | undefined,
+): string[] => {
+  const now = Date.now();
+  pruneAccount(accountId, now);
+  const clients = presence.get(accountId);
+  if (!clients) return [];
+  const projects: string[] = [];
+  for (const [id, entry] of clients.entries()) {
+    if (id !== selfClientId) projects.push(entry.projectName);
+  }
+  return projects;
 };
