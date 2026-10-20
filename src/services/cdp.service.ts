@@ -154,6 +154,7 @@ export class CDPService extends EventEmitter {
     url: string,
     customUserDataDir?: string,
     extensionPath?: string,
+    profileDirectory?: string,
   ): Promise<boolean> {
     const debugPort = await findAvailablePort(9222);
     this.debugPort = debugPort;
@@ -181,6 +182,10 @@ export class CDPService extends EventEmitter {
       `--user-data-dir=${userDataDir}`,
       '--ignore-certificate-errors',
     ];
+
+    if (profileDirectory) {
+      args.push(`--profile-directory=${profileDirectory}`);
+    }
 
     if (extensionPath) {
       args.push(`--disable-extensions-except=${extensionPath}`);
@@ -434,12 +439,15 @@ export class CDPService extends EventEmitter {
   public async getActivePageWebSocketUrl(): Promise<string | null> {
     if (!this.debugPort) return null;
     try {
-      const targetsResponse = await fetch(`http://127.0.0.1:${this.debugPort}/json`);
+      const targetsResponse = await fetch(
+        `http://127.0.0.1:${this.debugPort}/json`,
+      );
       if (!targetsResponse.ok) return null;
       const targets = (await targetsResponse.json()) as any[];
 
       const pageTarget = targets.find(
-        (t: any) => t.type === 'page' && t.url && !t.url.startsWith('devtools://'),
+        (t: any) =>
+          t.type === 'page' && t.url && !t.url.startsWith('devtools://'),
       );
       return pageTarget?.webSocketDebuggerUrl || null;
     } catch {

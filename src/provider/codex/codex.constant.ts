@@ -34,7 +34,7 @@ export const WEBSITE_URL = 'https://chatgpt.com';
  * Auth method: 'oauth' — login qua ChatGPT OAuth PKCE.
  * Credential lưu dạng JSON: `{"accessToken":"...","refreshToken":"...","email":"..."}`
  */
-export const AUTH_METHOD = ['oauth'] as const;
+export const AUTH_METHOD = ['google', 'apple'] as const;
 export const CONNECTION_TYPE = 'https';
 export const IS_PAUSABLE = false;
 export const MAX_INPUT_TOKEN = 20000;

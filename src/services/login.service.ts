@@ -61,6 +61,8 @@ export interface ProviderLoginOptions {
   method?: 'basic' | 'google';
   /** Thư mục profile Chromium đã resolve (tuyệt đối). Undefined = profile tạm mới. */
   userDataDir?: string;
+  /** Tên profile con của User Data hệ thống (--profile-directory). */
+  profileDirectory?: string;
   /** Credential nhập tay cho provider không có browser login (vd: OpenCode). */
   serverUrl?: string;
   password?: string;
@@ -397,9 +399,12 @@ export class LoginService extends EventEmitter {
     });
 
     // Login được gọi kèm profile folder → mở browser với profile đó
+    const ctxData = loginContext.getStore();
     const launched = await cdpService.launchBrowser(
       loginUrl,
-      loginContext.getStore()?.userDataDir,
+      ctxData?.userDataDir,
+      undefined,
+      ctxData?.profileDirectory,
     );
 
     if (!launched) {
@@ -621,7 +626,10 @@ export async function loginWithProvider(
   // Có userDataDir → chạy login trong context để CDPService lấy được profile + clearSession flag
   const result = options.userDataDir
     ? await loginContext.run(
-        { userDataDir: options.userDataDir },
+        {
+          userDataDir: options.userDataDir,
+          profileDirectory: options.profileDirectory,
+        },
         runLogin,
       )
     : await runLogin();

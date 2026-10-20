@@ -361,10 +361,7 @@ export class ClaudeProvider implements Provider {
 
   async login(options?: { method?: 'basic' | 'google' }) {
     const method = options?.method || CLAUDE_AUTH_METHODS.BASIC;
-    const loginUrl =
-      method === CLAUDE_AUTH_METHODS.GOOGLE
-        ? GOOGLE_OAUTH_LOGIN_URL
-        : `${BASE_URL}${DEFAULT_LOGIN_PATH}`;
+    const loginUrl = `${BASE_URL}${DEFAULT_LOGIN_PATH}`;
 
     return await loginService.captureCredentialsViaCDP({
       providerId: PROVIDER_ID,

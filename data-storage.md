@@ -13,7 +13,9 @@ Cấu trúc lưu trữ dữ liệu của AIWeb2API.
 ├── aiweb2api-accounts.sqlite   ← Accounts (DB chính)
 ├── metrics.sqlite              ← Metrics & model stats
 ├── database-managers.sqlite    ← Database manager configs
-├── aiweb2api-config.sqlite     ← Global config
+├── aiweb2api-config.sqlite
+
+     ← Global config
 └── {providerId}/{email}/       ← Browser profiles
 ```
 
@@ -24,7 +26,9 @@ AIWeb2API sử dụng 4 file SQLite riêng biệt, mỗi file có vai trò độ
 | `aiweb2api-accounts.sqlite` | Bảng `accounts` | DB chính |
 | `metrics.sqlite` | Bảng `model_stats`, `metrics` | Thống kê runtime |
 | `database-managers.sqlite` | Bảng `database_managers` | Manager configs |
-| `aiweb2api-config.sqlite` | Bảng `config` | Global config |
+| `aiweb2api-config.sqlite
+
+` | Bảng `config` | Global config |
 
 ---
 

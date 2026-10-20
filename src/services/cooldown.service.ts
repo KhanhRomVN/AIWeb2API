@@ -37,9 +37,6 @@ async function getCooldownMs(providerId: string): Promise<number> {
   const registry = await getConstantsRegistry();
   const value = registry[providerId];
   if (value === undefined || value <= 0) {
-    logger.debug(
-      `[Cooldown] No valid constant found for provider: ${providerId}`,
-    );
     return 0;
   }
 
@@ -68,7 +65,6 @@ export async function waitForProviderCooldown(
   const elapsed = now - lastTime;
   if (elapsed < cooldownMs) {
     const waitTime = cooldownMs - elapsed;
-    logger.debug(`[Cooldown] Waiting ${waitTime}ms for key=${key}`);
     await new Promise((resolve) => setTimeout(resolve, waitTime));
   }
 

@@ -32,9 +32,7 @@ const logger = createLogger('LoginController');
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
     const { provider: providerId } = req.params;
-    const { method, profile_folder, serverUrl, password } =
-      req.body;
-    // Chỉ nhận tên folder từ client; backend tự ghép với chromium_profile_dir
+    const { method, profile_folder, serverUrl, password } = req.body;
     const profile = await resolveProfileUserDataDir(profile_folder);
     if (profile.error) {
       res.status(400).json({ success: false, message: profile.error });
@@ -45,6 +43,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       const result = await loginWithProvider(providerId, {
         method: method || 'google',
         userDataDir: profile.dir,
+        profileDirectory: profile.profileDirectory,
         serverUrl,
         password,
       });
@@ -135,12 +134,10 @@ export const pollLogin = async (req: Request, res: Response): Promise<void> => {
     }
 
     if (typeof (p as any).pollOnce !== 'function') {
-      res
-        .status(400)
-        .json({
-          success: false,
-          message: `Provider ${providerId} does not support poll`,
-        });
+      res.status(400).json({
+        success: false,
+        message: `Provider ${providerId} does not support poll`,
+      });
       return;
     }
 

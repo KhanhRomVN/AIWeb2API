@@ -285,7 +285,8 @@ export class CodexProvider implements Provider {
         headers?: any;
         email?: string;
       }) => {
-        if (data.cookies) {
+        // ASSUMED: access token OAuth không chứa ';' — chuỗi có ';' là Cookie header của browser nên bỏ qua
+        if (data.cookies && !data.cookies.includes(';')) {
           const accessToken = data.cookies;
           const email =
             data.email || this.getEmailFromToken(accessToken) || null;

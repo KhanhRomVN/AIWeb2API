@@ -35,7 +35,7 @@ export const PROVIDER_COLOR = '#3B82F6';
 export const IS_ENABLED = true;
 export const TOKEN_COUNT_MODE: 'incremental' | 'cumulative' = 'incremental';
 export const WEBSITE_URL = 'https://www.kimi.ai/';
-export const AUTH_METHOD = ['basic', 'google'] as const;
+export const AUTH_METHOD = ['google'] as const;
 export const KIMI_AUTH_METHODS = {
   BASIC: 'basic',
   GOOGLE: 'google',

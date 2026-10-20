@@ -141,7 +141,13 @@ export class DeepSeekProvider implements Provider {
     }
 
     const result = parseTokenCredential<DSBase>(credential, {
-      accessKeys: ['secretKey', 'secret_key', 'accessToken', 'access_token', 'token'],
+      accessKeys: [
+        'secretKey',
+        'secret_key',
+        'accessToken',
+        'access_token',
+        'token',
+      ],
       logger,
       label: 'DeepSeek',
     });
@@ -294,19 +300,32 @@ export class DeepSeekProvider implements Provider {
       });
 
       if (response.status === 200 || response.ok) {
-        const json =
-          (await response.json()) as DeepSeekApiEnvelope<DeepSeekUserInfo>;
-        const data = json[API_FIELDS.DATA];
-        if (json[API_FIELDS.CODE] === SUCCESS_CODE && data) {
-          return {
-            email: data[API_FIELDS.EMAIL] || null,
-            name: data[API_FIELDS.NAME],
-            id: data[API_FIELDS.ID],
-          };
+        const textBody = await response.text();
+        try {
+          const json = JSON.parse(
+            textBody,
+          ) as DeepSeekApiEnvelope<DeepSeekUserInfo>;
+          const data = json[API_FIELDS.DATA];
+          if (json[API_FIELDS.CODE] === SUCCESS_CODE && data) {
+            return {
+              email: data[API_FIELDS.EMAIL] || null,
+              name: data[API_FIELDS.NAME],
+              id: data[API_FIELDS.ID],
+            };
+          }
+          logger.warn(
+            '[DeepSeek] Get Profile response missing data field or code mismatch',
+            JSON.stringify(json),
+          );
+        } catch (parseErr) {
+          logger.error('[DeepSeek] Failed to parse JSON response:', parseErr);
         }
-        logger.warn('[DeepSeek] Get Profile response missing data field');
+      } else {
+        const errText = await response.text();
+        logger.warn(
+          `[DeepSeek] Get Profile returned status ${response.status}. Error body: ${errText}`,
+        );
       }
-      logger.warn(`[DeepSeek] Get Profile returned status ${response.status}`);
       return { email: null };
     } catch (e) {
       logger.error('[DeepSeek] Get Profile Error:', e);
@@ -318,10 +337,7 @@ export class DeepSeekProvider implements Provider {
 
   async login(options?: { deepseekMethod?: 'basic' | 'google' }) {
     const method = options?.deepseekMethod || DEEPSEEK_AUTH_METHODS.BASIC;
-    const loginUrl =
-      method === DEEPSEEK_AUTH_METHODS.GOOGLE
-        ? GOOGLE_OAUTH_LOGIN_URL
-        : `${BASE_URL}/login`;
+    const loginUrl = `${BASE_URL}/login`;
 
     const result = await loginService.captureCredentialsViaCDP({
       providerId: PROVIDER_ID,
@@ -334,7 +350,8 @@ export class DeepSeekProvider implements Provider {
         headers?: any;
         email?: string;
       }) => {
-        if (data.cookies) {
+        // ASSUMED: token DeepSeek là chuỗi ngắn không chứa ';' — chuỗi có ';' là Cookie header của browser (profile thật rất lớn) nên bỏ qua
+        if (data.cookies && !data.cookies.includes(';')) {
           const token = data.cookies;
           let email = data.email;
 
