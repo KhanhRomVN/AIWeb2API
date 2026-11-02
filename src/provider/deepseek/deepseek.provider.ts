@@ -64,7 +64,7 @@ import {
   CONNECTION_TYPE,
   IS_PAUSABLE,
   CAN_REGENERATE,
-  TOKEN_COUNT_MODE,
+
   MAX_INPUT_TOKEN,
   BASE_URL,
   DEEPSEEK_EVENTS,
@@ -122,7 +122,7 @@ export class DeepSeekProvider implements Provider {
     models: MODELS,
     is_pausable: IS_PAUSABLE,
     can_regenerate: CAN_REGENERATE,
-    token_count_mode: TOKEN_COUNT_MODE,
+
     max_input_token: MAX_INPUT_TOKEN,
   };
 

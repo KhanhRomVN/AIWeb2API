@@ -58,7 +58,7 @@ import {
   CONNECTION_TYPE,
   IS_PAUSABLE,
   CAN_REGENERATE,
-  TOKEN_COUNT_MODE,
+
   MAX_INPUT_TOKEN,
   MODELS,
   BASE_URL,
@@ -99,7 +99,7 @@ export class CodexProvider implements Provider {
     models: MODELS,
     is_pausable: IS_PAUSABLE,
     can_regenerate: CAN_REGENERATE,
-    token_count_mode: TOKEN_COUNT_MODE,
+
     max_input_token: MAX_INPUT_TOKEN,
   };
 

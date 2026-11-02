@@ -23,6 +23,7 @@ import kiro from './kiro';
 import mistral from './mistral';
 import opencode from './opencode';
 import qwen from './qwen';
+import typesafe from './typesafe';
 import zaiBrowser from './zai-browser';
 
 // ─── Exports ────────────────────────────────────────────────────────────
@@ -44,5 +45,6 @@ export const ALL_PROVIDERS = [
   mistral,
   opencode,
   qwen,
+  typesafe,
   zaiBrowser,
 ] as const;

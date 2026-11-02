@@ -1,0 +1,2 @@
+sửa lỗi đó là ở src/provider/kiro, là 1 provider có login bằng device-code, cửa sổ browser mở bởi src/provider/kiro (ccửa sổ browser load profile bth, ko CDP) thì lại ko load được profile. thử với src/provider/claude, cũng là mở 1 cửa sổ chỉ là ko có device-code (cửa sổ load profiel có CDP) thì load profile được bình thường.. tại sao? thêm log để debug chăng?
+   

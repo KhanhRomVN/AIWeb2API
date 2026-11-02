@@ -58,7 +58,7 @@ import {
   CONNECTION_TYPE,
   IS_PAUSABLE,
   CAN_REGENERATE,
-  TOKEN_COUNT_MODE,
+
   MAX_INPUT_TOKEN,
   BASE_URL,
   CLAUDE_EVENTS,
@@ -162,7 +162,7 @@ export class ClaudeProvider implements Provider {
     color: PROVIDER_COLOR,
     anti_system_prompt_injection: ANTI_SYSTEM_PROMPT_INJECTION,
     can_regenerate: CAN_REGENERATE,
-    token_count_mode: TOKEN_COUNT_MODE,
+
     max_input_token: MAX_INPUT_TOKEN,
   };
 

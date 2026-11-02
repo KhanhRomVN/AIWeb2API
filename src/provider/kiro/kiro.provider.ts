@@ -20,7 +20,7 @@
 
 // ─── Imports ─────────────────────────────────────────────────────────────
 import fetch from 'node-fetch';
-import { exec } from 'child_process';
+
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
 import { Provider, SendMessageOptions } from '../../types';
@@ -56,7 +56,7 @@ import {
   resolveKiroRuntimeRegion,
   KIRO_PROFILE_REGIONS,
   CAN_REGENERATE,
-  TOKEN_COUNT_MODE,
+
   MAX_INPUT_TOKEN,
 } from './kiro.constant';
 
@@ -98,7 +98,7 @@ export class KiroProvider implements Provider {
     connection_type: CONNECTION_TYPE,
     models: MODELS,
     can_regenerate: CAN_REGENERATE,
-    token_count_mode: TOKEN_COUNT_MODE,
+
     max_input_token: MAX_INPUT_TOKEN,
     /** Device code flow: không cần CDP/proxy browser, user authorize trực tiếp trên browser thường */
     login_flow: 'device_code' as const,
@@ -938,24 +938,6 @@ export class KiroProvider implements Provider {
     }
   }
 
-  // ─── Auto-open Browser ────────────────────────────────────────────────
-
-  openBrowser(url: string): void {
-    const platform = process.platform;
-    let cmd: string;
-    if (platform === 'darwin') {
-      cmd = `open "${url}"`;
-    } else if (platform === 'win32') {
-      cmd = `start "" "${url}"`;
-    } else {
-      cmd = `xdg-open "${url}"`;
-    }
-    exec(cmd, (error) => {
-      if (error) {
-        logger.warn('[Kiro] Could not auto-open browser:', error.message);
-      }
-    });
-  }
 
   // ─── Handle Message ───────────────────────────────────────────────────
 

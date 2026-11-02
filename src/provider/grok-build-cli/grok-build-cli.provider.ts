@@ -56,7 +56,7 @@ import {
   CONNECTION_TYPE,
   IS_PAUSABLE,
   CAN_REGENERATE,
-  TOKEN_COUNT_MODE,
+
   MAX_INPUT_TOKEN,
   RESPONSES_URL,
   MODELS_URL,
@@ -487,7 +487,7 @@ export class GrokBuildCLIProvider implements Provider {
     connection_type: CONNECTION_TYPE,
     models: MODELS,
     can_regenerate: CAN_REGENERATE,
-    token_count_mode: TOKEN_COUNT_MODE,
+
     max_input_token: MAX_INPUT_TOKEN,
     /** Device code flow: không cần CDP/proxy browser, user authorize trực tiếp trên browser thường */
     login_flow: 'device_code' as const,

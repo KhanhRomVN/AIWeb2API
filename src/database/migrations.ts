@@ -28,8 +28,30 @@ const logger = createLogger('Database');
 export const runMigrations = (db: Database.Database): void => {
   migrateAccounts(db);
   migrateBrowserSessions(db);
+  ensureAccountColumns(db);
   dropUnusedTables(db);
 };
+
+function ensureAccountColumns(db: Database.Database): void {
+  const required: Record<string, string> = {
+    usage: 'REAL',
+    reset_usage_at: 'TEXT',
+    user_data_dir: 'TEXT',
+    last_used_at: 'INTEGER',
+    auth_method: 'TEXT',
+  };
+  const existing = (db.pragma('table_info(accounts)') as any[]).map(
+    (c) => c.name,
+  );
+  for (const [name, type] of Object.entries(required)) {
+    if (existing.includes(name)) continue;
+    try {
+      db.exec(`ALTER TABLE accounts ADD COLUMN ${name} ${type}`);
+    } catch (e) {
+      logger.warn(`Failed to add ${name} to accounts`, e);
+    }
+  }
+}
 // ─── Accounts Table ──────────────────────────────────────────────────
 
 function migrateAccounts(db: Database.Database): void {
@@ -178,6 +200,7 @@ function migrateBrowserSessions(db: Database.Database): void {
         reset_usage_at: string | null;
         user_data_dir: string | null;
         last_used_at: number | null;
+        auth_method: string | null;
       }
       const accountsData = db
         .prepare('SELECT * FROM accounts')
@@ -196,12 +219,13 @@ function migrateBrowserSessions(db: Database.Database): void {
           usage REAL,
           reset_usage_at TEXT,
           user_data_dir TEXT,
-          last_used_at INTEGER
+          last_used_at INTEGER,
+          auth_method TEXT
         )`);
       // Restore data
       const insertStmt = db.prepare(`
-        INSERT INTO accounts (id, provider_id, email, credential, usage, reset_usage_at, user_data_dir, last_used_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO accounts (id, provider_id, email, credential, usage, reset_usage_at, user_data_dir, last_used_at, auth_method)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
 
       for (const row of accountsData) {
@@ -214,6 +238,7 @@ function migrateBrowserSessions(db: Database.Database): void {
           row.reset_usage_at,
           row.user_data_dir,
           row.last_used_at ?? null,
+          row.auth_method ?? null,
         );
       }
     }

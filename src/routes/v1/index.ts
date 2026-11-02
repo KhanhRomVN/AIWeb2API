@@ -33,6 +33,7 @@ import proxyRouter from './proxy.routes';
 import uploadRouter from './upload.routes';
 import configRouter from './config.routes';
 import fsRouter from './fs.routes';
+import decisionRouter from './decision.routes';
 
 // Mount routes
 router.use('/chat', chatRouter);
@@ -45,5 +46,6 @@ router.use('/proxy', proxyRouter);
 router.use('/uploads', uploadRouter);
 router.use('/config', configRouter);
 router.use('/fs', fsRouter);
+router.use('/decision', decisionRouter);
 
 export default router;

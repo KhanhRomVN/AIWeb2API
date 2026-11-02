@@ -74,7 +74,7 @@ export interface Provider {
    * StyleCode chỉ cho phép "none".
    */
   anti_system_prompt_injection?: boolean;
-  token_count_mode?: 'incremental' | 'cumulative';
+
   max_input_token?: number;
   /**
    * Loại login flow. "device_code" → không cần CDP/browser profile,
@@ -258,9 +258,7 @@ const buildProvidersCache = async (
       website_url: p.website_url || (p as any).website,
       website: p.website_url || (p as any).website,
       ...(modelsError ? { models_error: modelsError } : {}),
-      ...(p.token_count_mode != null
-        ? { token_count_mode: p.token_count_mode }
-        : {}),
+
       ...(p.max_input_token != null
         ? { max_input_token: p.max_input_token }
         : {}),

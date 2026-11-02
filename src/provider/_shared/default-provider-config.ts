@@ -25,7 +25,7 @@ export interface BaseProviderConfig {
   connection_type: string;
   is_pausable: boolean;
   can_regenerate: boolean;
-  token_count_mode: 'incremental' | 'cumulative';
+
 }
 
 /**
@@ -38,5 +38,5 @@ export const DEFAULT_PROVIDER_CONFIG: BaseProviderConfig = {
   connection_type: 'http',
   is_pausable: false,
   can_regenerate: true,
-  token_count_mode: 'incremental',
+
 };

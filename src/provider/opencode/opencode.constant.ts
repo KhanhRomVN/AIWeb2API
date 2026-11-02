@@ -20,7 +20,6 @@ export const PROVIDER_DESCRIPTION =
   'OpenCode Zen free models via a local opencode serve backend';
 export const PROVIDER_COLOR = '#211E1E';
 export const IS_ENABLED = true;
-export const TOKEN_COUNT_MODE: 'incremental' | 'cumulative' = 'incremental';
 export const WEBSITE_URL = 'https://opencode.ai/';
 export const AUTH_METHOD = ['basic'] as const;
 export const CONNECTION_TYPE = 'http';

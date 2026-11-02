@@ -72,6 +72,10 @@ export const login = async (req: Request, res: Response): Promise<void> => {
           // Truyền lại profile dir để frontend mở browser đúng profile (plain, không CDP)
           if (profile.dir) {
             accountResponse.profile_user_data_dir = profile.dir;
+            if (profile.profileDirectory) {
+              accountResponse.profile_directory = profile.profileDirectory;
+            }
+
           }
         }
       }

@@ -132,14 +132,7 @@ export function recordChatMetrics(
   messages: any[],
   accumulatedAssistantContent: string,
 ): void {
-  const tokenCountMode: 'incremental' | 'cumulative' =
-    (providerRegistry.getProvider(providerId) as any)?.constructor?.config
-      ?.token_count_mode ?? 'incremental';
-  const requestTokens = countMessagesTokens(
-    tokenCountMode === 'cumulative'
-      ? messages
-      : getIncrementalMessages(messages),
-  );
+  const requestTokens = countMessagesTokens(getIncrementalMessages(messages));
   const responseTokens = countTokens(accumulatedAssistantContent);
   const totalTokens = requestTokens + responseTokens;
 

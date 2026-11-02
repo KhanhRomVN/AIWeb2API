@@ -76,6 +76,23 @@ const BUILD_TARGETS = [
     pkgOutputName: 'index',
     sqliteAddon:   'linux-arm64',
   },
+  // ── macOS ──
+  {
+    pkgTarget:     'node18-macos-x64',
+    platform:      'mac',
+    arch:          'x64',
+    binaryName:    'RUNME',
+    pkgOutputName: 'index',
+    sqliteAddon:   'mac-x64',
+  },
+  {
+    pkgTarget:     'node18-macos-arm64',
+    platform:      'mac',
+    arch:          'arm64',
+    binaryName:    'RUNME',
+    pkgOutputName: 'index',
+    sqliteAddon:   'mac-arm64',
+  },
 ];
 
 // ─── better-sqlite3 prebuilt addon URLs ──────────────────────────────────────
