@@ -15,10 +15,13 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Providers ──
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import { providerRegistry } from '../provider/registry';
 
 // ── Database ──
-import { getDataStore } from '../database/connection';
+import { getDataStore } from '../database';
 
 // ── Repositories ──
 import { findAllModelStats } from '../repositories/model-stats.repository';
@@ -33,7 +36,31 @@ import { createLogger } from '../utils/logger';
 // ─── Constants ──────────────────────────────────────────────────────────
 const logger = createLogger('ProviderService');
 
-let cachedProviders: Provider[] | null = null;
+const DISK_CACHE_FILE = path.join(
+  os.homedir(),
+  '.aiweb2api',
+  'providers-cache.json',
+);
+
+const readDiskCache = (): Provider[] | null => {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(DISK_CACHE_FILE, 'utf-8'));
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+const saveDiskCache = (providers: Provider[]): void => {
+  try {
+    fs.mkdirSync(path.dirname(DISK_CACHE_FILE), { recursive: true });
+    fs.writeFileSync(DISK_CACHE_FILE, JSON.stringify(providers), 'utf-8');
+  } catch (err) {
+    logger.warn('Could not persist provider cache:', (err as any)?.message);
+  }
+};
+
+let cachedProviders: Provider[] | null = readDiskCache();
 /** DataStore reference dùng để detect khi user đổi DB active — invalidate cache khi khác. */
 let cachedDataStore: object | null | undefined = undefined;
 /** Promise đang build cache — tránh concurrent builds khi nhiều request cùng lúc. */
@@ -178,17 +205,11 @@ const fetchModelsFromProvider = async (
       : 'no_account';
     const isAuthError = error?.isAuthError === true;
     if (isAuthError) {
-      logger.warn(
-        `[${providerId}] Session expired (${accountInfo}) — user needs to re-login.`,
-      );
       return {
         models: [],
         error: `Session expired. Please re-login your ${providerId} account (${account?.email ?? accountInfo}).`,
       };
     }
-    logger.error(
-      `Failed to fetch models from provider ${providerId} (${accountInfo}): ${error?.message ?? error}`,
-    );
     return {
       models: [],
       error: error?.message ?? 'Unknown error fetching models',
@@ -199,7 +220,6 @@ const fetchModelsFromProvider = async (
 // ─── Main Functions ────────────────────────────────────────────────────
 
 export const invalidateProviderCache = (): void => {
-  cachedProviders = null;
   cachedDataStore = undefined;
   buildingCachePromise = null;
 };
@@ -225,6 +245,33 @@ const buildProvidersCache = async (
     ]),
   );
 
+  const fetched = new Map<
+    string,
+    Awaited<ReturnType<typeof fetchModelsFromProvider>>
+  >();
+  await Promise.all(
+    config
+      .filter(
+        (p: any) =>
+          p?.provider_id &&
+          p.is_enabled &&
+          (!p.models || p.models.length === 0),
+      )
+      .map(async (p: any) => {
+        try {
+          fetched.set(
+            p.provider_id.toLowerCase(),
+            await fetchModelsFromProvider(p.provider_id),
+          );
+        } catch (e) {
+          logger.warn(
+            `Failed to fetch dynamic models for ${p.provider_id}:`,
+            e,
+          );
+        }
+      }),
+  );
+
   const providersWithModels: Provider[] = [];
   const seenIds = new Set<string>();
 
@@ -242,10 +289,10 @@ const buildProvidersCache = async (
     let modelsError: string | undefined;
     if ((!models || models.length === 0) && p.is_enabled) {
       try {
-        const result = await fetchModelsFromProvider(p.provider_id);
-        if (result.models.length > 0) {
+        const result = fetched.get(pid);
+        if (result && result.models.length > 0) {
           models = result.models;
-        } else if (result.error) {
+        } else if (result?.error) {
           modelsError = result.error;
         }
       } catch (e) {
@@ -288,6 +335,7 @@ const buildProvidersCache = async (
     providersWithModels.push(entry);
   }
 
+  if (providersWithModels.length > 0) saveDiskCache(providersWithModels);
   return providersWithModels;
 };
 
@@ -303,7 +351,6 @@ export const getAllProviders = async (): Promise<Provider[]> => {
     // để tránh block request và tránh EAI_AGAIN khi nhiều calls đồng thời.
     const staleCache = cachedProviders;
     cachedDataStore = currentDataStore;
-    cachedProviders = null; // mark stale
 
     if (!buildingCachePromise) {
       buildingCachePromise = buildProvidersCache(currentDataStore)

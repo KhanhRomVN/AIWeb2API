@@ -23,7 +23,7 @@ import fetch from 'node-fetch';
 
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
-import { Provider, SendMessageOptions } from '../../types';
+import { Provider, SendMessageOptions } from '../../domain';
 import { createLogger } from '../../utils/logger';
 import { proxyHandler } from './kiro.proxy-handler';
 import { ByteQueue, parseEventFrame } from './kiro.sse-parser';

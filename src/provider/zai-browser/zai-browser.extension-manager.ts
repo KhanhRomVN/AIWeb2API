@@ -16,6 +16,7 @@
 // ─── Imports ────────────────────────────────────────────────────────────
 import * as fs from 'fs';
 import * as path from 'path';
+import { EXTENSIONS_DIR } from '../../config/paths';
 import { createLogger } from '../../utils/logger';
 
 // ─── Constants ──────────────────────────────────────────────────────────
@@ -24,10 +25,7 @@ const logger = createLogger('ZaiBrowserExtensionManager');
 // ─── Class ──────────────────────────────────────────────────────────────
 
 export class ZaiBrowserExtensionManager {
-  private static EXTENSION_PATH = path.join(
-    __dirname,
-    '../../../extensions/zai-bridge',
-  );
+  private static EXTENSION_PATH = path.join(EXTENSIONS_DIR, 'zai-bridge');
 
   static validateExtension(): boolean {
     if (!fs.existsSync(this.EXTENSION_PATH)) {

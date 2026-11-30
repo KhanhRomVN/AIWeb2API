@@ -29,18 +29,18 @@
 import * as crypto from 'crypto';
 
 // ── Types ─
-import { Provider, SendMessageOptions } from '../../types';
+import { Provider, SendMessageOptions } from '../../domain';
 
 // ── Services ──
 import { loginService } from '../../services/login.service';
-import { proxyEvents } from '../../services/proxy.service';
+import { proxyEvents } from '../../infra/proxy/proxy.service';
 
 // ── Database ─
 import { getDb } from '../../database';
 import { updateAccountCredential } from '../../repositories/account.repository';
 
 // ── Utils ──
-import { ImpersonateHttpClient } from '../../utils/impersonate-client';
+import { ImpersonateHttpClient } from '../../infra/http/impersonate-client';
 import { createLogger } from '../../utils/logger';
 import {
   getJwtExpiry,
@@ -66,7 +66,6 @@ import {
   CONNECTION_TYPE,
   IS_PAUSABLE,
   CAN_REGENERATE,
-
   MAX_INPUT_TOKEN,
   BASE_URL,
   QWEN_EVENTS,
@@ -200,7 +199,11 @@ export class QwenProvider implements Provider {
     }
 
     const result = parseTokenCredential<QwenParsedBase>(credential, {
-      accessKeys: [AUTH_FIELDS.ACCESS_TOKEN, AUTH_FIELDS.ACCESS_TOKEN_SNAKE, AUTH_FIELDS.TOKEN],
+      accessKeys: [
+        AUTH_FIELDS.ACCESS_TOKEN,
+        AUTH_FIELDS.ACCESS_TOKEN_SNAKE,
+        AUTH_FIELDS.TOKEN,
+      ],
       jwtPrefix: AUTH_PREFIXES.JWT,
       cookieAccessRegexes: [REGEX_PATTERNS.COOKIE_TOKEN],
       logger,
@@ -907,7 +910,6 @@ export class QwenProvider implements Provider {
                 [CHAT_PAYLOAD_FIELDS.THINKING_FORMAT]:
                   CHAT_PAYLOAD_CONSTANTS.THINKING_FORMAT_SUMMARY,
               }),
-              [CHAT_PAYLOAD_FIELDS.AUTO_SEARCH]: true,
             },
             [CHAT_PAYLOAD_FIELDS.EXTRA]: {
               [CHAT_PAYLOAD_FIELDS.META]: {

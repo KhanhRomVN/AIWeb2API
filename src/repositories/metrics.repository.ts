@@ -26,20 +26,6 @@ import { sql } from 'kysely';
 // ── Database ──
 import { getDataStore, getMetricsDataStore } from '../database';
 
-// ─── Helpers ────────────────────────────────────────────────────────────
-
-/**
- * Chuyển format date của SQLite strftime sang format của Postgres to_char.
- * Chỉ hỗ trợ các token đang dùng trong `queryUsageHistory`.
- */
-const toPgDateFormat = (sqliteFormat: string): string =>
-  sqliteFormat
-    .replace(/%Y/g, 'YYYY')
-    .replace(/%m/g, 'MM')
-    .replace(/%d/g, 'DD')
-    .replace(/%H/g, 'HH24')
-    .replace(/%M/g, 'MI');
-
 // ─── Inserts ────────────────────────────────────────────────────────────
 
 export const insertMetric = async (
@@ -75,13 +61,7 @@ export const queryUsageHistory = async (
   const store = getMetricsDataStore();
   const db = store.kysely;
 
-  // Với Postgres, `groupBy(expression)` trong Kysely không sinh ra GROUP BY
-  // cùng expression đủ để Postgres chấp nhận. Dùng GROUP BY 1 (ordinal) là
-  // cách portable nhất cho cả hai dialect.
-  const dateExpr =
-    store.dialect === 'sqlite'
-      ? sql<string>`strftime(${groupBy}, datetime(timestamp / 1000, 'unixepoch', 'localtime'))`
-      : sql<string>`to_char(to_timestamp(timestamp / 1000.0), ${toPgDateFormat(groupBy)})`;
+  const dateExpr = sql<string>`strftime(${groupBy}, datetime(timestamp / 1000, 'unixepoch', 'localtime'))`;
 
   let query = db
     .selectFrom('metrics')
@@ -97,7 +77,7 @@ export const queryUsageHistory = async (
     query = query.where('account_id', '=', accountId);
   }
 
-  // GROUP BY 1 = group by cột đầu tiên (date) — hoạt động trên cả SQLite lẫn Postgres.
+  // GROUP BY 1 = group by cột đầu tiên (date).
   const rows = await query
     .groupBy(sql`1`)
     .orderBy(sql`1`, 'asc')

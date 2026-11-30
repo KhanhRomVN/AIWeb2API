@@ -17,7 +17,7 @@
 import OSS from 'ali-oss';
 
 // ── Utils ──
-import { HttpClient } from '../../utils/http-client';
+import { HttpClient } from '../../infra/http/http-client';
 import { createLogger } from '../../utils/logger';
 
 // ── Types ──

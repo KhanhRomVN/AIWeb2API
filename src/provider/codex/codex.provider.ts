@@ -26,13 +26,13 @@ import fetch from 'node-fetch';
 import { randomBytes } from 'crypto';
 
 // ── Types ──
-import { Provider, SendMessageOptions } from '../../types';
+import { Provider, SendMessageOptions } from '../../domain';
 
 // ── Services ──
 import { loginService } from '../../services/login.service';
 
 // ── Utils ──
-import { HttpClient } from '../../utils/http-client';
+import { HttpClient } from '../../infra/http/http-client';
 import { createLogger } from '../../utils/logger';
 import { countMessagesTokens } from '../../utils/tokenizer';
 import { coordinateTokenRefresh } from '../../utils/jwt-helper';

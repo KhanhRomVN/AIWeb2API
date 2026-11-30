@@ -20,12 +20,12 @@
 import * as crypto from 'crypto';
 
 // ── Types ─
-import { Provider, SendMessageOptions } from '../../types';
+import { Provider, SendMessageOptions } from '../../domain';
 
 // ── Services ──
 import { loginService } from '../../services/login.service';
 // ── Utils ──
-import { ImpersonateHttpClient } from '../../utils/impersonate-client';
+import { ImpersonateHttpClient } from '../../infra/http/impersonate-client';
 import { createLogger } from '../../utils/logger';
 
 // ── Mistral Imports ──

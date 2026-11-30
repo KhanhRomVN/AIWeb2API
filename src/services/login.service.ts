@@ -14,23 +14,20 @@
 // ── External ──
 import { EventEmitter } from 'events';
 import * as fs from 'fs';
-import * as os from 'os';
 import * as path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 
-// ── Repositories ──
-import { findProviderById } from '../repositories/provider.repository';
-
 // ── Services ──
-import { createCDPService } from './cdp.service';
-import { browserInstanceManager } from './browser-instance-manager';
-import { proxyEvents } from './proxy.service';
-import { loginContext } from './profile-context';
+import { createCDPService } from '../infra/browser/cdp.service';
+import { browserInstanceManager } from '../infra/browser/browser-instance-manager';
+import { proxyEvents } from '../infra/proxy/proxy.service';
+import { loginContext } from '../infra/browser/profile-context';
 
 // ── Providers ──
 import { providerRegistry } from '../provider/registry';
 
 // ── Utils ──
+import { getAppDataDir } from '../config/paths';
 import { createLogger } from '../utils/logger';
 // ─── Constants ──────────────────────────────────────────────────────────
 const logger = createLogger('LoginService');
@@ -513,24 +510,8 @@ export class LoginService extends EventEmitter {
     loginUrl: string,
     _profileName?: string,
   ): Promise<{ user_data_dir: string }> {
-    const provider = await findProviderById(providerId);
-    let extensionPath: string | null = null;
-
-    if (provider?.browser_extension_folder) {
-      extensionPath = path.join(
-        __dirname,
-        '../../extensions',
-        provider.browser_extension_folder,
-      );
-    }
-
     const tempSessionId = uuidv4();
-    const tempDir = path.join(
-      os.homedir(),
-      '.aiweb2api',
-      'temp',
-      tempSessionId,
-    );
+    const tempDir = path.join(getAppDataDir(), 'temp', tempSessionId);
     if (!fs.existsSync(tempDir)) {
       fs.mkdirSync(tempDir, { recursive: true });
     }
@@ -551,11 +532,7 @@ export class LoginService extends EventEmitter {
       }
     });
 
-    const launched = await cdpService.launchBrowser(
-      loginUrl,
-      tempDir,
-      extensionPath || undefined,
-    );
+    const launched = await cdpService.launchBrowser(loginUrl, tempDir);
     if (!launched) {
       logger.error(`[LoginService] Failed to launch browser for ${providerId}`);
       throw new Error('Failed to launch browser');

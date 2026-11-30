@@ -13,17 +13,24 @@
  */
 
 // ─── Imports ────────────────────────────────────────────────────────────
-import Database from 'better-sqlite3';
-import path from 'path';
-import os from 'os';
-import fs from 'fs';
+// ── External ──
+import type Database from 'better-sqlite3';
+import * as path from 'path';
+
+// ── Config ──
+import { ensureAppDataDir } from '../config/paths';
+
+// ── Utils ──
 import { createLogger } from '../utils/logger';
+
+// ── Database ──
 import { createSqliteDataStore, type DataStore } from './datastore';
-import { resolveNativeBinding } from './connection';
-import { envInfo } from '../utils/env-info';
+import { openSqlite } from './sqlite';
 
 // ─── Constants ──────────────────────────────────────────────────────────
 const logger = createLogger('MetricsDatabase');
+
+const DB_FILENAME = 'metrics.sqlite';
 
 let metricsDb: Database.Database | null = null;
 let metricsDataStore: DataStore | null = null;
@@ -37,26 +44,11 @@ let metricsDataStore: DataStore | null = null;
 export const initMetricsDatabase = (customPath?: string): void => {
   if (metricsDb) return;
 
-  const basePath = path.join(os.homedir(), '.aiweb2api');
-  if (!fs.existsSync(basePath)) {
-    fs.mkdirSync(basePath, { recursive: true });
-  }
-
-  const dbPath = customPath || path.join(basePath, 'metrics.sqlite');
-  const isCjsBundle =
-    envInfo.isBinary || envInfo.isNpmPackage || __filename.endsWith('start.js');
+  const basePath = ensureAppDataDir();
+  const dbPath = customPath || path.join(basePath, DB_FILENAME);
 
   try {
-    if (isCjsBundle) {
-      const nativeBinding = resolveNativeBinding();
-      const opts: Database.Options = { timeout: 10000 };
-      if (nativeBinding) opts.nativeBinding = nativeBinding;
-      metricsDb = new Database(dbPath, opts);
-    } else {
-      metricsDb = new Database(dbPath, { timeout: 10000 });
-    }
-
-    metricsDb.pragma('journal_mode = WAL');
+    metricsDb = openSqlite(dbPath);
     runMetricsMigrations(metricsDb);
     metricsDataStore = createSqliteDataStore(metricsDb);
   } catch (err) {

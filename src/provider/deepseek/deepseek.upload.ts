@@ -18,7 +18,7 @@ import * as crypto from 'crypto';
 import fetch from 'node-fetch';
 
 // ── Utils ──
-import { HttpClient } from '../../utils/http-client';
+import { HttpClient } from '../../infra/http/http-client';
 import { createLogger } from '../../utils/logger';
 
 // ── Types ──

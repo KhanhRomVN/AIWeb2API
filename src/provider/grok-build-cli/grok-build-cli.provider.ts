@@ -27,7 +27,7 @@ import fetch from 'node-fetch';
 import * as os from 'os';
 
 // ── Types ──
-import { Provider, SendMessageOptions } from '../../types';
+import { Provider, SendMessageOptions } from '../../domain';
 
 // ── Utils ──
 import { createLogger } from '../../utils/logger';

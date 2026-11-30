@@ -8,7 +8,7 @@
  * ------------------------------------------------------------------
  */
 
-import type { ProxyHandler } from '../../services/proxy.service';
+import type { ProxyHandler } from '../../infra/proxy/proxy.service';
 
 export const proxyHandler: ProxyHandler = {
   onRequest: (_ctx: any, callback: () => void) => {

@@ -33,7 +33,7 @@ import {
 
 // ── Services ──
 import { invalidateProviderCache } from './provider.service';
-import { accountRefreshService } from './account.service';
+import { accountRefreshService } from './account-refresh.service';
 import { providerRegistry } from '../provider/registry';
 
 // ── Utils ──

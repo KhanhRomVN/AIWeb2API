@@ -22,15 +22,15 @@
 
 // ─── Imports ───────────────────────────────────────────────────────────
 // ── Utils ──
-import { ImpersonateHttpClient } from '../../utils/impersonate-client';
+import { ImpersonateHttpClient } from '../../infra/http/impersonate-client';
 import { createLogger } from '../../utils/logger';
 
 // ── Types ──
-import { Provider, SendMessageOptions } from '../../types';
+import { Provider, SendMessageOptions } from '../../domain';
 
 // ── Services ──
 import { loginService } from '../../services/login.service';
-import { proxyEvents } from '../../services/proxy.service';
+import { proxyEvents } from '../../infra/proxy/proxy.service';
 // ── Repositories ──
 import { updateAccountCredential } from '../../repositories/account.repository';
 
@@ -63,7 +63,6 @@ import {
   CONNECTION_TYPE,
   IS_PAUSABLE,
   CAN_REGENERATE,
-
   MAX_INPUT_TOKEN,
   KIMI_EVENTS,
   USER_AGENT,
@@ -100,7 +99,7 @@ import { parseKimiSSE } from './kimi.sse-parser';
 import { kimiProxyHandler } from './kimi.proxy-handler';
 import { kimiUploadFile } from './kimi.upload';
 
-// ─── Shared 
+// ─── Shared
 import { throwIfNotOk } from '../_shared/http';
 import { parseTokenCredential } from '../_shared/auth';
 import { DEFAULT_PROVIDER_CONFIG } from '../_shared/default-provider-config';
@@ -155,11 +154,22 @@ export class KimiProvider implements Provider {
     }
 
     const result = parseTokenCredential<KimiBase>(credential, {
-      accessKeys: [AUTH_FIELDS.ACCESS_TOKEN, AUTH_FIELDS.ACCESS_TOKEN_SNAKE, AUTH_FIELDS.TOKEN],
+      accessKeys: [
+        AUTH_FIELDS.ACCESS_TOKEN,
+        AUTH_FIELDS.ACCESS_TOKEN_SNAKE,
+        AUTH_FIELDS.TOKEN,
+      ],
       refreshKeys: [AUTH_FIELDS.REFRESH_TOKEN, AUTH_FIELDS.REFRESH_TOKEN_SNAKE],
       jwtPrefix: AUTH_PREFIXES.JWT,
-      cookieAccessRegexes: [REGEX_PATTERNS.KIMI_AUTH, REGEX_PATTERNS.ACCESS_TOKEN, REGEX_PATTERNS.TOKEN],
-      cookieRefreshRegexes: [REGEX_PATTERNS.KIMI_REFRESH, REGEX_PATTERNS.REFRESH_TOKEN],
+      cookieAccessRegexes: [
+        REGEX_PATTERNS.KIMI_AUTH,
+        REGEX_PATTERNS.ACCESS_TOKEN,
+        REGEX_PATTERNS.TOKEN,
+      ],
+      cookieRefreshRegexes: [
+        REGEX_PATTERNS.KIMI_REFRESH,
+        REGEX_PATTERNS.REFRESH_TOKEN,
+      ],
       logger,
       label: 'Kimi',
     });
@@ -229,11 +239,6 @@ export class KimiProvider implements Provider {
           }
           return newAccessToken;
         }
-      } else {
-        const errText = await res.text();
-        logger.warn(
-          `[Kimi] Refresh token returned status ${res.status}: ${errText.slice(0, 300)}`,
-        );
       }
     } catch (e: any) {
       logger.warn('[Kimi] Token refresh failed:', e.message);

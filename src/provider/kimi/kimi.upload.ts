@@ -21,7 +21,7 @@
 import * as crypto from 'crypto';
 
 // ── Utils ──
-import { ImpersonateHttpClient } from '../../utils/impersonate-client';
+import { ImpersonateHttpClient } from '../../infra/http/impersonate-client';
 import { createLogger } from '../../utils/logger';
 
 // ── Types ─

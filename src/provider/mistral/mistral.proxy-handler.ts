@@ -6,7 +6,7 @@
  * ------------------------------------------------------------------
  */
 
-import type { ProxyHandler } from '../../services/proxy.service';
+import type { ProxyHandler } from '../../infra/proxy/proxy.service';
 import { createCookieCaptureHandler } from '../_shared/proxy/cookie-capture-handler';
 import { MISTRAL_EVENTS, MISTRAL_HOSTS } from './mistral.constant';
 

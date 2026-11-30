@@ -24,16 +24,16 @@
 
 // ─── Imports ───────────────────────────────────────────────────────────
 // ── Utils ──
-import { ImpersonateHttpClient } from '../../utils/impersonate-client';
+import { ImpersonateHttpClient } from '../../infra/http/impersonate-client';
 import { createLogger } from '../../utils/logger';
 import { countMessagesTokens } from '../../utils/tokenizer';
 
 // ── Types ─
-import { Provider, SendMessageOptions } from '../../types';
+import { Provider, SendMessageOptions } from '../../domain';
 
 // ── Services ──
 import { loginService } from '../../services/login.service';
-import { proxyEvents } from '../../services/proxy.service';
+import { proxyEvents } from '../../infra/proxy/proxy.service';
 
 // ── Gemini Imports ──
 import { GeminiCredential, GeminiModelConfig } from './gemini.types';

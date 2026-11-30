@@ -6,8 +6,8 @@
  * ------------------------------------------------------------------
  */
 
-import type { ProxyHandler } from '../../services/proxy.service';
-import { proxyEvents } from '../../services/proxy.service';
+import type { ProxyHandler } from '../../infra/proxy/proxy.service';
+import { proxyEvents } from '../../infra/proxy/proxy.service';
 import { createCookieCaptureHandler } from '../_shared/proxy/cookie-capture-handler';
 import { createJsonResponseSniffer } from '../_shared/proxy/json-response-sniffer';
 import {

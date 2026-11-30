@@ -15,7 +15,7 @@
  */
 
 import fetch from 'node-fetch';
-import { Provider, SendMessageOptions } from '../../types/index';
+import { Provider, SendMessageOptions } from '../../domain/index';
 import { loginService } from '../../services/login.service';
 import { createLogger } from '../../utils/logger';
 import { countMessagesTokens, countTokens } from '../../utils/tokenizer';

@@ -7,7 +7,7 @@
  * 
  * Usage:
  * ```ts
- * import { DEFAULT_PROVIDER_CONFIG } from '../_shared/default-provider-config';
+ * import { DEFAULT_PROVIDER_CONFIG } from './default-provider-config';
  * 
  * static config = {
  *   ...DEFAULT_PROVIDER_CONFIG,

@@ -22,8 +22,8 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Services ──
-import { ProxyHandler } from '../../services/proxy.service';
-import { proxyEvents } from '../../services/proxy.service';
+import { ProxyHandler } from '../../infra/proxy/proxy.service';
+import { proxyEvents } from '../../infra/proxy/proxy.service';
 
 // ── Utils ──
 import { createLogger } from '../../utils/logger';

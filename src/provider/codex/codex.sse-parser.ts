@@ -21,7 +21,7 @@
 import { readTextLines } from '../_shared/sse';
 
 // ── Types ──
-import { SendMessageOptions } from '../../types';
+import { SendMessageOptions } from '../../domain';
 import {
   CodexSSEChunk,
   CodexSSEResponse,

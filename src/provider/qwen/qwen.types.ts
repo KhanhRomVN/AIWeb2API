@@ -68,7 +68,6 @@ export interface ChatCompletionMessage {
     auto_thinking: boolean;
     thinking_mode: string;
     thinking_format?: string;
-    auto_search: boolean;
   };
   extra?: {
     meta: {
@@ -136,7 +135,6 @@ export interface QwenModelMeta {
   capabilities?: QwenModelCapability;
   abilities?: QwenModelAbilities;
   auto_thinking?: boolean;
-  auto_search?: boolean;
   thinking_format?: string;
   chat_type?: string[];
   // TODO: MCP tools array - lists available MCP tools for this model

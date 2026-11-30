@@ -37,7 +37,7 @@ import fetch from 'node-fetch';
 import { createLogger } from '../../utils/logger';
 
 // ── Types ──
-import { Provider, SendMessageOptions } from '../../types';
+import { Provider, SendMessageOptions } from '../../domain';
 // ── Cline Imports ──
 import type {
   ClineCredential,

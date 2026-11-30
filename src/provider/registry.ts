@@ -10,17 +10,14 @@
  * - register()            : Đăng ký một provider và các alias
  * - getProvider()         : Lấy provider theo tên
  * - getAllProviders()     : Lấy danh sách tất cả provider
- * - loadProviders()       : Load tất cả provider từ các module
  * ------------------------------------------------------------------
  */
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── External ──
-import * as fs from 'fs';
-import * as path from 'path';
 
 // ── Types ──
-import { Provider } from '../types/index';
+import { Provider } from '../domain/index';
 
 // ── Utils ──
 import { createLogger } from '../utils/logger';
@@ -96,64 +93,6 @@ class ProviderRegistry {
           `[Registry] Invalid provider in static list: ${JSON.stringify(provider)}`,
         );
       }
-    }
-  }
-
-  // ─── Load Providers (Dynamic) ──────────────────────────────────────
-  /**
-   * Load providers bằng cách scan filesystem (chỉ hoạt động trong dev/ts-node).
-   * Trong production binary (pkg/tsup bundle), dùng loadProvidersStatic() thay thế.
-   * @deprecated Dùng loadProvidersStatic() cho môi trường production.
-   */
-  async loadProviders() {
-    try {
-      const providersDir = __dirname;
-
-      // Đọc tất cả các folder trong thư mục provider
-      const entries = fs.readdirSync(providersDir, { withFileTypes: true });
-
-      const providerFolders = entries.filter(
-        (entry) => entry.isDirectory() && !entry.name.startsWith('.'),
-      );
-
-      const loadedProviders: Provider[] = [];
-
-      for (const folder of providerFolders) {
-        const folderName = folder.name;
-        const indexPath = path.join(providersDir, folderName, 'index.ts');
-        const indexJsPath = path.join(providersDir, folderName, 'index.js');
-
-        // Check if index file exists (either .ts or .js)
-        const hasIndex = fs.existsSync(indexPath) || fs.existsSync(indexJsPath);
-
-        if (!hasIndex) {
-          continue;
-        }
-
-        try {
-          // Dynamically require the provider
-          const providerModule = require(`./${folderName}`);
-          const provider = providerModule.default;
-
-          if (provider && provider.name) {
-            loadedProviders.push(provider);
-          } else {
-            logger.warn(`[Registry] Invalid provider in folder: ${folderName}`);
-          }
-        } catch (error) {
-          logger.warn(
-            `[Registry] Failed to load provider from ${folderName}:`,
-            error,
-          );
-        }
-      }
-
-      // Register all loaded providers
-      for (const provider of loadedProviders) {
-        this.register(provider);
-      }
-    } catch (error) {
-      logger.error('[Registry] Failed to load providers:', error);
     }
   }
 }

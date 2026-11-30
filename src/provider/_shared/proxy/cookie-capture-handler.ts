@@ -9,7 +9,7 @@
  * ------------------------------------------------------------------
  */
 
-import { ProxyHandler, proxyEvents } from '../../../services/proxy.service';
+import { ProxyHandler, proxyEvents } from '../../../infra/proxy/proxy.service';
 
 export interface CookieCaptureOptions {
   /** Danh sách hostname substring để match (vd ['auth.mistral.ai', 'console.mistral.ai']) */

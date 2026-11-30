@@ -9,22 +9,27 @@
  * Main functions:
  * - initConfigDatabase() : Khởi tạo kết nối + chạy schema
  * - getConfigDb()        : Lấy instance đã khởi tạo
- * - resetConfigDb()      : Reset singleton (dùng khi reinitialize)
  * ------------------------------------------------------------------
  */
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── External ──
-import Database from 'better-sqlite3';
-import path from 'path';
-import os from 'os';
-import fs from 'fs';
+import type Database from 'better-sqlite3';
+import * as path from 'path';
+
+// ── Config ──
+import { ensureAppDataDir } from '../config/paths';
 
 // ── Utils ──
 import { createLogger } from '../utils/logger';
 
+// ── Database ──
+import { openSqlite } from './sqlite';
+
 // ─── Constants ──────────────────────────────────────────────────────────
 const logger = createLogger('ConfigDatabase');
+
+const DB_FILENAME = 'aiweb2api-config.sqlite';
 
 let configDb: Database.Database | null = null;
 
@@ -37,16 +42,11 @@ let configDb: Database.Database | null = null;
 export const initConfigDatabase = (customPath?: string): void => {
   if (configDb) return;
 
-  const basePath = path.join(os.homedir(), '.aiweb2api');
-  if (!fs.existsSync(basePath)) {
-    fs.mkdirSync(basePath, { recursive: true });
-  }
-
-  const dbPath = customPath || path.join(basePath, 'aiweb2api-config.sqlite');
+  const basePath = ensureAppDataDir();
+  const dbPath = customPath || path.join(basePath, DB_FILENAME);
 
   try {
-    configDb = new Database(dbPath, { timeout: 10000 });
-    configDb.pragma('journal_mode = WAL');
+    configDb = openSqlite(dbPath);
     runConfigMigrations(configDb);
   } catch (err) {
     logger.error('Could not connect to config database', err);

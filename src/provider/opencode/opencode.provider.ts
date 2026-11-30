@@ -21,7 +21,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Types ──
-import { Provider, SendMessageOptions } from '../../types/index';
+import { Provider, SendMessageOptions } from '../../domain/index';
 
 // ── Utils ──
 import { createLogger } from '../../utils/logger';

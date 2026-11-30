@@ -21,20 +21,20 @@
 // ── External ──
 import { randomUUID } from 'crypto';
 import * as fs from 'fs';
-import * as os from 'os';
 import * as path from 'path';
 
 // ── Types ──
-import { Provider, SendMessageOptions } from '../../types';
+import { Provider, SendMessageOptions } from '../../domain';
 
 // ── Services ──
 import { loginService } from '../../services/login.service';
 
 // ── Utils ──
+import { ensureAppDataDir } from '../../config/paths';
 import { createLogger } from '../../utils/logger';
 
 // ── Utils Imports ──
-import { ImpersonateHttpClient } from '../../utils/impersonate-client';
+import { ImpersonateHttpClient } from '../../infra/http/impersonate-client';
 
 // ── Claude Imports ──
 import { proxyHandler } from './claude.proxy-handler';
@@ -348,8 +348,7 @@ export class ClaudeProvider implements Provider {
    */
   private saveRawModelsResponse(bootstrap: ClaudeBootstrapResponse): void {
     try {
-      const dir = path.join(os.homedir(), '.aiweb2api');
-      fs.mkdirSync(dir, { recursive: true });
+      const dir = ensureAppDataDir();
       const filePath = path.join(dir, 'claude_models.json');
       fs.writeFileSync(filePath, JSON.stringify(bootstrap, null, 2));
     } catch (e) {

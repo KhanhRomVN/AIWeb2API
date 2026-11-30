@@ -9,7 +9,7 @@
  * ------------------------------------------------------------------
  */
 
-import { ProxyHandler } from '../../../services/proxy.service';
+import { ProxyHandler } from '../../../infra/proxy/proxy.service';
 import { createLogger } from '../../../utils/logger';
 
 export interface JsonResponseSnifferOptions<T = any> {

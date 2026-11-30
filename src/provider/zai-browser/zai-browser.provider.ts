@@ -24,7 +24,7 @@
 import { Router } from 'express';
 
 // ── Types ──
-import { Provider, SendMessageOptions } from '../../types';
+import { Provider, SendMessageOptions } from '../../domain';
 
 // ── Repositories ──
 import {
@@ -34,7 +34,7 @@ import {
 
 // ── Services ──
 import { loginService } from '../../services/login.service';
-import { getWebSocketServer } from '../../websocket-server';
+import { getWebSocketServer } from '../../infra/ws/websocket-server';
 
 // ── Utils ──
 import { createLogger } from '../../utils/logger';

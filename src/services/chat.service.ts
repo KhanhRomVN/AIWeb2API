@@ -13,7 +13,7 @@
 
 // ─── Imports ────────────────────────────────────────────────────────────
 // ── Types ─
-import type { SendMessageOptions } from '../types';
+import type { SendMessageOptions } from '../domain';
 
 // ── Providers ──
 import { providerRegistry } from '../provider/registry';
