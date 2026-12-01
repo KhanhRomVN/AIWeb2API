@@ -102,7 +102,12 @@ export const ensureSession = async (
   session: ChatgptMcpSession,
 ): Promise<CDPService> => {
   const existing = sessions.get(session.accountId);
+  // Debug log - có thể xóa sau khi fix
+  console.log(
+    `[DEBUG][McpEnsure] accountId=${session.accountId} userDataDir=${session.userDataDir} profileDirectory=${session.profileDirectory ?? 'UNDEFINED'} hasExisting=${!!existing}`,
+  );
   if (existing && (await existing.ensureConnection())) {
+    console.log('[DEBUG][McpEnsure] reuse existing CDP connection');
     return existing;
   }
 
@@ -225,12 +230,19 @@ export const sendAndStream = async (
   let toolCallsSeen = 0;
   let toolCallsOpen = 0;
 
+  let sessionReported = !!conversationId;
+  const reportSession = (id: string): void => {
+    if (sessionReported) return;
+    sessionReported = true;
+    onSessionCreated?.(id);
+  };
+
   const sseParser = createSseParser((chunk) => {
     sseActive = true;
     emitted += chunk;
     lastChangeAt = Date.now();
     onContent(chunk);
-  });
+  }, reportSession);
   const sseRequestIds = new Set<string>();
   const decoder = new TextDecoder('utf-8');
   const feedBase64 = (data: string) =>
@@ -276,7 +288,6 @@ export const sendAndStream = async (
     await typePrompt(cdp, prompt);
     await clickSend(cdp);
 
-    let sessionReported = !!conversationId;
     const deadline = Date.now() + TIMING.RESPONSE_TIMEOUT_MS;
 
     while (Date.now() < deadline) {
@@ -285,10 +296,7 @@ export const sendAndStream = async (
       if (!sessionReported) {
         const path = (await cdp.evaluate('location.pathname')) as string | null;
         const m = path ? CONVERSATION_PATH_REGEX.exec(path) : null;
-        if (m) {
-          sessionReported = true;
-          onSessionCreated?.(m[1]);
-        }
+        if (m) reportSession(m[1]);
       }
 
       if (!sseActive) {

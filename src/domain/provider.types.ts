@@ -40,8 +40,21 @@ export interface SendMessageOptions {
   onCredentialRotated?: (newCredential: string) => void | Promise<void>;
 }
 
+export interface McpSessionStartInput {
+  email: string;
+  profileFolder?: string;
+  projectId?: string;
+}
+
+export interface McpSessionCapability {
+  start(input: McpSessionStartInput): Promise<unknown>;
+  isAlive(accountId: string): Promise<boolean>;
+  open(account: { id: string; user_data_dir: string }): Promise<void>;
+}
+
 export interface Provider {
   name: string;
+  mcpSession?: McpSessionCapability;
   handleMessage(options: SendMessageOptions): Promise<void>;
   uploadFile?(
     credential: string,

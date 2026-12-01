@@ -22,7 +22,7 @@ import v1Router from '../http/routes/index';
 
 // ── Controllers ──
 import { login } from '../http/controllers/login.controller';
-import { handleMcpRequest } from '../http/controllers/chatgpt-mcp.controller';
+import { handleMcpRequest } from '../http/controllers/mcp.controller';
 
 // ── Providers ──
 import { providerRegistry } from '../provider/registry';

@@ -29,6 +29,10 @@ import {
 
 // ── Services ──
 import { loginService } from '../../services/login.service';
+import {
+  startChatgptMcpSession,
+  openChatgptMcpBrowser,
+} from './chatgpt-mcp.session';
 
 // ── Utils ──
 import { createLogger } from '../../utils/logger';
@@ -40,6 +44,7 @@ import {
   closeSession,
   sendAndStream,
   getRememberedSession,
+  isSessionAlive,
 } from './chatgpt-mcp.browser';
 import {
   PROVIDER_ID,
@@ -68,6 +73,12 @@ const activeAccountIds = new Set<string>();
 
 export class ChatgptMcpProvider implements Provider {
   name = PROVIDER_ID;
+
+  mcpSession = {
+    start: startChatgptMcpSession,
+    isAlive: isSessionAlive,
+    open: openChatgptMcpBrowser,
+  };
 
   // ─── Provider Configuration ────────────────────────────────────────
   static config = {

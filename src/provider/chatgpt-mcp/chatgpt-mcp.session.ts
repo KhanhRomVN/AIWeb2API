@@ -7,6 +7,7 @@
  *
  * Main functions:
  * - startChatgptMcpSession() : Tạo/lấy account, mở browser, mở tunnel
+ * - openChatgptMcpBrowser()  : Mở lại browser của account đã có
  * ------------------------------------------------------------------
  */
 
@@ -20,24 +21,28 @@ import {
   findAccountByEmailAndProvider,
   insertAccount,
   updateAccountUserDataDir,
-} from '../repositories/account.repository';
+} from '../../repositories/account.repository';
 
 // ── Infra ──
-import { resolveProfileUserDataDir } from '../infra/browser/profile-context';
-import { browserInstanceManager } from '../infra/browser/browser-instance-manager';
+import {
+  resolveProfileUserDataDir,
+  detectProfileDirectory,
+} from '../../infra/browser/profile-context';
+import { browserInstanceManager } from '../../infra/browser/browser-instance-manager';
 
 // ── Providers ──
 import {
   ensureSession,
   rememberSession,
-} from '../provider/chatgpt-mcp/chatgpt-mcp.browser';
-import { PROVIDER_ID } from '../provider/chatgpt-mcp/chatgpt-mcp.constant';
+  getRememberedSession,
+} from './chatgpt-mcp.browser';
+import { PROVIDER_ID } from './chatgpt-mcp.constant';
 
 // ── Services ──
-import { ensureTunnel, TunnelStatus } from './tunnel.service';
+import { ensureTunnel, TunnelStatus } from '../../services/tunnel.service';
 
 // ── Utils ──
-import { createLogger } from '../utils/logger';
+import { createLogger } from '../../utils/logger';
 
 // ─── Constants ──────────────────────────────────────────────────────────
 const logger = createLogger('ChatgptMcpSession');
@@ -72,7 +77,6 @@ export const startChatgptMcpSession = async (
 
   const resolved = await resolveProfileUserDataDir(profileFolder);
   if (resolved.error) {
-    logger.error(`[DEBUG][Session] resolve profile failed: ${resolved.error}`);
     throw new Error(resolved.error);
   }
 
@@ -121,10 +125,20 @@ export const startChatgptMcpSession = async (
       ? { ok: true, status: tunnelResult.value }
       : { ok: false, error: errMsg(tunnelResult.reason) };
 
-  if (!browser.ok)
-    logger.error(`[DEBUG][Session] browser failed: ${browser.error}`);
-  if (!tunnel.ok)
-    logger.error(`[DEBUG][Session] tunnel failed: ${tunnel.error}`);
+  if (!browser.ok) logger.error(`[Session] browser failed: ${browser.error}`);
+  if (!tunnel.ok) logger.error(`[Session] tunnel failed: ${tunnel.error}`);
 
   return { accountId, email, userDataDir, browser, tunnel };
+};
+
+export const openChatgptMcpBrowser = async (account: {
+  id: string;
+  user_data_dir: string;
+}): Promise<void> => {
+  const session = getRememberedSession(account.id) ?? {
+    accountId: account.id,
+    userDataDir: account.user_data_dir,
+    profileDirectory: detectProfileDirectory(account.user_data_dir),
+  };
+  await ensureSession(session);
 };

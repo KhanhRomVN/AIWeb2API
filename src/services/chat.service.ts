@@ -91,7 +91,7 @@ export const sendMessage = async (
       if (onSessionCreated) onSessionCreated(sessionId);
     },
     onDone: () => {
-      markProviderRequestFinished(accountId || provider_id, provider_id);
+      markProviderRequestFinished(accountId || provider_id);
       if (!accumulatedAssistantContent) {
         logger.warn(
           `[sendMessage] Provider ${provider_id} completed with empty content`,
@@ -146,7 +146,7 @@ export const sendMessage = async (
   try {
     return await provider.handleMessage(wrappedOptions);
   } catch (error) {
-    markProviderRequestFinished(cooldownKey, provider_id);
+    markProviderRequestFinished(cooldownKey);
     const errorMessage = error instanceof Error ? error.message : String(error);
     recordError(
       accountId,

@@ -28,6 +28,8 @@ import {
 } from './preferences';
 
 
+import { printPortInUseGuide } from '../utils/port-guide';
+
 // ─── ANSI helpers ───────────────────────────────────────────────────────
 const IS_TTY = Boolean(process.stdout.isTTY);
 const USE_COLOR = IS_TTY && !process.env['NO_COLOR'];
@@ -254,12 +256,11 @@ const TOOLS: Tool[] = [
     url: 'https://github.com/KhanhRomVN/Zen',
   },
   {
-    name: 'ZenCLI',
-    summary: 'AI coding agent for the terminal',
+    name: 'Phantoma',
+    summary: 'Interconnected security and tooling suite',
     description:
-      'Terminal-native companion to Zen with a rich TUI, slash commands and persistent history.',
-    install: 'npm install -g @khanhromvn/zencli',
-    url: 'https://github.com/KhanhRomVN/ZenCLI',
+      'Proxy, recon, profile, code and emulate services working together in one suite.',
+    url: 'https://github.com/KhanhRomVN/Phantoma',
   },
 ];
 
@@ -417,6 +418,7 @@ async function checkAvailable(
     srv.once('error', (err: NodeJS.ErrnoException) => {
       switch (err.code) {
         case 'EADDRINUSE':
+          printPortInUseGuide(port);
           return resolve(`Port ${port} is already in use by another process.`);
         case 'EACCES':
         case 'EPERM':

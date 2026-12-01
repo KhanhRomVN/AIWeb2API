@@ -24,6 +24,7 @@ import { askYesNo } from '../cli/prompt';
 import { killProcessOnPort } from '../utils/kill-port';
 import { showWelcome, printStarted, printCancelled } from '../cli/welcome';
 import { ensureTunnel } from '../services/tunnel.service';
+import { printPortInUseGuide } from '../utils/port-guide';
 
 // ─── Constants ──────────────────────────────────────────────────────────
 const logger = createLogger('Server');
@@ -108,6 +109,7 @@ export const startServer = async (): Promise<{
         server.on('error', async (e: any) => {
           if (e.code === 'EADDRINUSE') {
             logger.error(`Port ${finalPort} already in use`);
+            printPortInUseGuide(finalPort);
 
             const isTTY = process.stdin.isTTY;
             let shouldKill = false;

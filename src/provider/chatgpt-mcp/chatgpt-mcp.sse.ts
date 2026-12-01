@@ -12,6 +12,8 @@
 
 // ─── Constants ──────────────────────────────────────────────────────────
 const TEXT_PATH = '/message/content/parts/0';
+const CONVERSATION_ID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ─── Types ──────────────────────────────────────────────────────────────
 
@@ -21,8 +23,12 @@ export interface SseParser {
 
 // ─── Functions ──────────────────────────────────────────────────────────
 
-export const createSseParser = (onText: (chunk: string) => void): SseParser => {
+export const createSseParser = (
+  onText: (chunk: string) => void,
+  onConversationId?: (conversationId: string) => void,
+): SseParser => {
   let buffer = '';
+  let conversationIdReported = false;
   let isFinal = false;
   let lastPath = '';
   let lastOp = 'append';
@@ -40,6 +46,18 @@ export const createSseParser = (onText: (chunk: string) => void): SseParser => {
 
   const handle = (obj: any): void => {
     if (!obj || typeof obj !== 'object') return;
+
+    const convId =
+      obj.conversation_id ??
+      (obj.v && typeof obj.v === 'object' ? obj.v.conversation_id : undefined);
+    if (
+      !conversationIdReported &&
+      typeof convId === 'string' &&
+      CONVERSATION_ID_REGEX.test(convId)
+    ) {
+      conversationIdReported = true;
+      onConversationId?.(convId);
+    }
 
     const message = obj.v && typeof obj.v === 'object' && !Array.isArray(obj.v) ? obj.v.message : null;
     if (message && typeof message === 'object') {

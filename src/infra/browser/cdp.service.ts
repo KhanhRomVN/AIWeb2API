@@ -194,16 +194,17 @@ export class CDPService extends EventEmitter {
 
     args.push(url);
 
+    // Debug log - có thể xóa sau khi fix
+    console.log(
+      `[DEBUG][CDP] launch executable=${executable} userDataDirExists=${fs.existsSync(userDataDir)} profileDirectory=${profileDirectory ?? 'UNDEFINED'} profileDirExists=${profileDirectory ? fs.existsSync(path.join(userDataDir, profileDirectory)) : 'n/a'} args=${JSON.stringify(args)}`,
+    );
+
     this.browserProcess = spawn(executable, args, {
       detached: true,
       stdio: 'ignore',
     });
 
     this.browserProcess.on('exit', (code, signal) => {
-      // [DEBUG] tạm thời — gỡ sau khi xác định nguyên nhân browser thoát khi login kèm profile
-      logger.warn(
-        `[DEBUG][CDP] Browser exited: code=${code} signal=${signal} executable=${executable} userDataDir=${userDataDir}`,
-      );
       this.isConnected = false;
       this.ws = null;
       this.emit('browser-exit');

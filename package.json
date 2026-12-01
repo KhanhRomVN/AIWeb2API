@@ -40,6 +40,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@ngrok/ngrok": "^1.8.1",
     "@opencode-ai/sdk": "^1.19.2",
     "ali-oss": "^6.23.0",
     "axios": "^1.20.0",

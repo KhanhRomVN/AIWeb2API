@@ -20,21 +20,22 @@ import loginRouter from './login.routes';
 import providerRouter from './provider.routes';
 import modelRouter from './model.routes';
 import statsRouter from './stats.routes';
+import tokenRouter from './token.routes';
 import proxyRouter from './proxy.routes';
 import uploadRouter from './upload.routes';
 import configRouter from './config.routes';
 import fsRouter from './fs.routes';
 import decisionRouter from './decision.routes';
 import {
-  startChatgptMcpSessionHandler,
-  getChatgptMcpTunnelStatus,
-  getChatgptMcpSessionStatus,
-  openChatgptMcpSession,
-  listChatgptMcpTools,
-  registerChatgptMcpTools,
-  openChatgptMcpBridge,
-  submitChatgptMcpResult,
-} from '../controllers/chatgpt-mcp.controller';
+  getMcpTunnelStatus,
+  listMcpTools,
+  registerMcpTools,
+  openMcpBridge,
+  submitMcpResult,
+  startMcpSessionHandler,
+  getMcpSessionStatus,
+  openMcpSession,
+} from '../controllers/mcp.controller';
 
 // Mount routes
 router.use('/chat', chatRouter);
@@ -43,18 +44,19 @@ router.use('/accounts', accountRouter);
 router.use('/providers', providerRouter);
 router.use('/models', modelRouter);
 router.use('/stats', statsRouter);
+router.use('/tokens', tokenRouter);
 router.use('/proxy', proxyRouter);
 router.use('/uploads', uploadRouter);
 router.use('/config', configRouter);
 router.use('/fs', fsRouter);
 router.use('/decision', decisionRouter);
-router.post('/chatgpt-mcp/sessions', startChatgptMcpSessionHandler);
-router.get('/chatgpt-mcp/tunnel', getChatgptMcpTunnelStatus);
-router.get('/chatgpt-mcp/sessions/:accountId/status', getChatgptMcpSessionStatus);
-router.post('/chatgpt-mcp/sessions/:accountId/open', openChatgptMcpSession);
-router.get('/chatgpt-mcp/tools', listChatgptMcpTools);
-router.post('/chatgpt-mcp/tools', registerChatgptMcpTools);
-router.get('/chatgpt-mcp/bridge/events', openChatgptMcpBridge);
-router.post('/chatgpt-mcp/bridge/results', submitChatgptMcpResult);
+router.post('/mcp/:providerId/sessions', startMcpSessionHandler);
+router.get('/mcp/:providerId/sessions/:accountId/status', getMcpSessionStatus);
+router.post('/mcp/:providerId/sessions/:accountId/open', openMcpSession);
+router.get('/mcp/tunnel', getMcpTunnelStatus);
+router.get('/mcp/tools', listMcpTools);
+router.post('/mcp/tools', registerMcpTools);
+router.get('/mcp/bridge/events', openMcpBridge);
+router.post('/mcp/bridge/results', submitMcpResult);
 
 export default router;

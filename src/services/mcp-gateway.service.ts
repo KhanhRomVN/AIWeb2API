@@ -145,24 +145,14 @@ const callTool = (
   args: Record<string, unknown> = {},
 ): Promise<McpToolResult> => {
   const { [SCOPE_PARAM]: scope, ...forwardArgs } = args;
-  logger.warn(
-    `[DEBUG][McpGateway] tools/call name=${name} ${SCOPE_PARAM}=${JSON.stringify(scope)} (type=${typeof scope}) forwardArgs=${JSON.stringify(forwardArgs).slice(0, 300)}`,
-  );
   if (typeof scope !== 'string' || !scope) {
     return Promise.resolve(textResult(`${SCOPE_PARAM} is required`, true));
   }
   const tools = scopes.get(scope);
   if (!tools)
-    logger.warn(
-      `[DEBUG][McpGateway] unknown scope=${scope} known=${JSON.stringify(Array.from(scopes.keys()))} bridgeClients=${bridgeClients.length}`,
-    );
-  if (!tools)
     return Promise.resolve(
       textResult(`unknown ${SCOPE_PARAM}: ${scope}`, true),
     );
-  logger.warn(
-    `[DEBUG][McpGateway] scope=${scope} matched: toolsInScope=${tools.length} hasTool=${tools.some((t) => t.name === name)} bridgeClients=${bridgeClients.length} scopeOwner=${scopeOwners.get(scope) ?? 'none'}`,
-  );
   if (!tools.some((t) => t.name === name)) {
     return Promise.resolve(
       textResult(`tool '${name}' is not available in ${scope}`, true),
@@ -170,9 +160,6 @@ const callTool = (
   }
   const client = bridgeClients[bridgeClients.length - 1];
   if (!client) {
-    logger.warn(
-      `[DEBUG][McpGateway] no bridge client for name=${name} scope=${scope}`,
-    );
     return Promise.resolve(
       textResult('renderer bridge is not connected', true),
     );
@@ -182,9 +169,6 @@ const callTool = (
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
       pending.delete(callId);
-      logger.warn(
-        `[DEBUG][McpGateway] call ${callId} timeout name=${name} scope=${scope}`,
-      );
       const timeoutText = `tool '${name}' timed out after ${CALL_TIMEOUT_MS}ms`;
       emitToolEvent({
         phase: 'result',
@@ -197,9 +181,6 @@ const callTool = (
       resolve(textResult(timeoutText, true));
     }, CALL_TIMEOUT_MS);
     pending.set(callId, { resolve, timer, name, scope });
-    logger.warn(
-      `[DEBUG][McpGateway] dispatch call_id=${callId} -> renderer scope=${scope} name=${name} pending=${pending.size}`,
-    );
     emitToolEvent({
       phase: 'call',
       call_id: callId,
@@ -223,9 +204,6 @@ export const registerScopeTools = (
   const valid = tools.filter((t) => t && typeof t.name === 'string' && t.name);
   scopes.set(scope, valid);
   if (clientId) scopeOwners.set(scope, clientId);
-  logger.warn(
-    `[DEBUG][McpGateway] registerScope scope=${scope} tools=${JSON.stringify(valid.map((t) => t.name))} clientId=${clientId ?? 'none'} totalScopes=${scopes.size}`,
-  );
 };
 
 export const unregisterScope = (scope: string): void => {
@@ -267,9 +245,6 @@ export const resolveCall = (
   error?: unknown,
 ): boolean => {
   const entry = pending.get(callId);
-  logger.warn(
-    `[DEBUG][McpGateway] result call_id=${callId} found=${!!entry} scope=${entry?.scope ?? '-'} name=${entry?.name ?? '-'} error=${error ? String(error).slice(0, 200) : 'none'} outputLen=${typeof output === 'string' ? output.length : JSON.stringify(output ?? '').length}`,
-  );
   if (!entry) return false;
   clearTimeout(entry.timer);
   pending.delete(callId);
@@ -301,9 +276,6 @@ export const handleMcpMessage = async (
 ): Promise<Record<string, unknown> | null> => {
   if (!msg || msg.id === undefined) return null;
   const ok = (result: unknown) => ({ jsonrpc: '2.0', id: msg.id, result });
-  logger.warn(
-    `[DEBUG][McpGateway] incoming method=${msg.method} id=${msg.id} toolName=${msg.params?.name ?? '-'} ${SCOPE_PARAM}=${JSON.stringify(msg.params?.arguments?.[SCOPE_PARAM])} knownScopes=${JSON.stringify(Array.from(scopes.keys()))}`,
-  );
 
   switch (msg.method) {
     case 'initialize':

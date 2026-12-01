@@ -185,12 +185,29 @@ export async function resolveProfileUserDataDir(
       fs.existsSync(path.join(withSubpath, 'Preferences'));
     if (hasProfileData) {
       finalDir = withSubpath;
-    } else {
-      console.warn(
-        `[DEBUG][ProfileContext] Subpath "${subpath}" invalid (no Preferences found in ${withSubpath}). Falling back to base folder.`,
-      );
     }
   }
 
   return { dir: finalDir };
+}
+
+/**
+ * Dò tên profile con (--profile-directory) trong một user-data-dir đã được
+ * sao chép sẵn (thư mục tạm). Trả undefined nếu không tìm thấy.
+ */
+export function detectProfileDirectory(userDataDir: string): string | undefined {
+  try {
+    const entries = fs.readdirSync(userDataDir, { withFileTypes: true });
+    const names = entries
+      .filter(
+        (e) =>
+          e.isDirectory() &&
+          fs.existsSync(path.join(userDataDir, e.name, 'Preferences')),
+      )
+      .map((e) => e.name);
+    console.log(`[DEBUG][detectProfileDirectory] candidates=${JSON.stringify(names)}`);
+    return names.find((n) => n !== 'Default') ?? names[0];
+  } catch {
+    return undefined;
+  }
 }
